@@ -1,0 +1,27 @@
+{
+  "name": "claude-session-viewer",
+  "version": "1.0.0",
+  "description": "Browse, search, analyze, and mine insights from your Claude Code conversations",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "session-viewer",
+    "conversation-browser",
+    "ai-tools"
+  ],
+  "author": "Daniel Raper",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/drapermcp/claude-session-viewer"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

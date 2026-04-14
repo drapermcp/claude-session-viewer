@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings — Claude Session Viewer</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --text-dim: #8b949e;
+            --text-bright: #f0f6fc;
+            --accent: #58a6ff;
+            --accent-dim: #1f6feb;
+            --green: #3fb950;
+            --yellow: #d29922;
+            --red: #f85149;
+            --cyan: #56d4dd;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        header h1 { font-size: 16px; font-weight: 600; color: var(--text-bright); }
+        .back-link { color: var(--accent); text-decoration: none; font-size: 13px; }
+        .back-link:hover { text-decoration: underline; }
+
+        .settings-container {
+            max-width: 640px;
+            margin: 32px auto;
+            padding: 0 20px;
+        }
+
+        .settings-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+        }
+
+        .settings-section h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-bright);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .form-group .hint {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="password"],
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 13px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .status-badge {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 8px;
+        }
+
+        .status-badge.ok {
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--green);
+        }
+
+        .status-badge.warning {
+            background: rgba(210, 153, 34, 0.15);
+            color: var(--yellow);
+        }
+
+        .status-badge.error {
+            background: rgba(248, 81, 73, 0.15);
+            color: var(--red);
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: all 0.15s;
+        }
+
+        .btn-primary {
+            background: var(--accent-dim);
+            color: var(--text-bright);
+            border-color: var(--accent-dim);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-dim);
+            color: var(--text-bright);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .save-status {
+            font-size: 12px;
+            color: var(--green);
+            margin-left: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .save-status.visible {
+            opacity: 1;
+        }
+
+        .info-box {
+            background: rgba(86, 212, 221, 0.08);
+            border: 1px solid rgba(86, 212, 221, 0.2);
+            border-radius: 6px;
+            padding: 12px 16px;
+            font-size: 12px;
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .info-box code {
+            font-family: 'SF Mono', monospace;
+            background: var(--bg-tertiary);
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/sessions" class="back-link">&larr; Sessions</a>
+        <h1>Settings</h1>
+    </header>
+
+    <div class="settings-container">
+        <div class="settings-section">
+            <h2>Claude Code</h2>
+            <div class="info-box">
+                Claude Session Viewer reads your Claude Code session files from <code>~/.claude/projects/</code>.
+                It auto-detects the default location, but you can override it below.
+            </div>
+            <div class="form-group">
+                <label>Claude Directory <span class="status-badge" id="claudeDirStatus"></span></label>
+                <div class="hint">Path to your .claude directory (contains projects/ folder)</div>
+                <input type="text" id="claudeDir" placeholder="~/.claude">
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>Session Analysis</h2>
+            <div class="info-box">
+                Session analysis uses an LLM to find incomplete work, broken dependency chains, and dropped threads.
+                Currently supports <strong>XAI (Grok)</strong> via OpenAI-compatible API.
+                Get an API key at <a href="https://console.x.ai" target="_blank" style="color: var(--accent);">console.x.ai</a>.
+            </div>
+            <div class="form-group">
+                <label>XAI API Key <span class="status-badge" id="apiKeyStatus"></span></label>
+                <div class="hint">Used for session analysis and cross-session insights</div>
+                <input type="password" id="xaiApiKey" placeholder="xai-...">
+            </div>
+            <div class="form-group">
+                <label>Analysis Model</label>
+                <div class="hint">Model to use for analysis (default: grok-4-1-fast)</div>
+                <input type="text" id="analysisModel" placeholder="grok-4-1-fast">
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>Storage</h2>
+            <div class="form-group">
+                <label>Archive Directory</label>
+                <div class="hint">Where archived sessions are stored</div>
+                <input type="text" id="archiveDir" placeholder="~/.claude-session-viewer/archive">
+            </div>
+            <div class="form-group">
+                <label>Reports Directory</label>
+                <div class="hint">Where analysis reports are saved</div>
+                <input type="text" id="reportsDir" placeholder="~/.claude-session-viewer/reports">
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>Server</h2>
+            <div class="form-group">
+                <label>Port</label>
+                <div class="hint">Web server port (restart required after change)</div>
+                <input type="number" id="port" placeholder="3456" min="1024" max="65535">
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+            <button class="btn btn-secondary" onclick="resetDefaults()">Reset to Defaults</button>
+            <span class="save-status" id="saveStatus">Settings saved!</span>
+        </div>
+    </div>
+
+    <script>
+        let currentConfig = {};
+
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/config');
+                currentConfig = await res.json();
+
+                document.getElementById('claudeDir').value = currentConfig.claudeDir || '';
+                document.getElementById('xaiApiKey').value = ''; // Don't show the key
+                document.getElementById('analysisModel').value = currentConfig.analysisModel || '';
+                document.getElementById('archiveDir').value = currentConfig.archiveDir || '';
+                document.getElementById('reportsDir').value = currentConfig.reportsDir || '';
+                document.getElementById('port').value = currentConfig.port || 3456;
+
+                // Status badges
+                const claudeStatus = document.getElementById('claudeDirStatus');
+                claudeStatus.textContent = 'detected';
+                claudeStatus.className = 'status-badge ok';
+
+                const apiStatus = document.getElementById('apiKeyStatus');
+                if (currentConfig.hasApiKey) {
+                    apiStatus.textContent = 'configured';
+                    apiStatus.className = 'status-badge ok';
+                    document.getElementById('xaiApiKey').placeholder = '(key saved — enter new to replace)';
+                } else {
+                    apiStatus.textContent = 'not set';
+                    apiStatus.className = 'status-badge warning';
+                }
+            } catch (err) {
+                console.error('Failed to load config:', err);
+            }
+        }
+
+        async function saveSettings() {
+            const updates = {};
+
+            const claudeDir = document.getElementById('claudeDir').value.trim();
+            if (claudeDir) updates.claudeDir = claudeDir;
+
+            const apiKey = document.getElementById('xaiApiKey').value.trim();
+            if (apiKey) updates.xaiApiKey = apiKey;
+
+            const model = document.getElementById('analysisModel').value.trim();
+            if (model) updates.analysisModel = model;
+
+            const archiveDir = document.getElementById('archiveDir').value.trim();
+            if (archiveDir) updates.archiveDir = archiveDir;
+
+            const reportsDir = document.getElementById('reportsDir').value.trim();
+            if (reportsDir) updates.reportsDir = reportsDir;
+
+            const port = parseInt(document.getElementById('port').value);
+            if (port && port >= 1024 && port <= 65535) updates.port = port;
+
+            try {
+                await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updates),
+                });
+
+                const status = document.getElementById('saveStatus');
+                status.classList.add('visible');
+                setTimeout(() => status.classList.remove('visible'), 2000);
+
+                // Reload to reflect changes
+                loadSettings();
+            } catch (err) {
+                alert('Failed to save: ' + err.message);
+            }
+        }
+
+        function resetDefaults() {
+            if (!confirm('Reset all settings to defaults? Your API key will be cleared.')) return;
+            document.getElementById('claudeDir').value = '';
+            document.getElementById('xaiApiKey').value = '';
+            document.getElementById('analysisModel').value = '';
+            document.getElementById('archiveDir').value = '';
+            document.getElementById('reportsDir').value = '';
+            document.getElementById('port').value = '3456';
+
+            // Save empty config
+            fetch('/api/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    claudeDir: '',
+                    xaiApiKey: '',
+                    analysisModel: 'grok-4-1-fast',
+                    archiveDir: '',
+                    reportsDir: '',
+                    port: 3456,
+                }),
+            }).then(() => loadSettings());
+        }
+
+        loadSettings();
+    </script>
+</body>
+</html>
